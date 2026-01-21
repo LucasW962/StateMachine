@@ -6,31 +6,31 @@ local UIState = require(script.Enums.UIState)
 local GameState = require(script.Enums.GameState)
 local PlayerState = require(script.Enums.PlayerState)
 local StateNames = require(script.StateNames)
-local TypeFunctions = require(ReplicatedStorage.Types.TypeFunctions)
+local TypeFunctions = require(ReplicatedStorage.Shared.TypeFunctions)
 
-export type StateTransitionEvent<T> = {
+export type StateTransitionEvent<T = UIState> = {
 	from: T,
 	to: T,
 	timestamp: number,
 	metadata: {[string]: any}?
 }
 
-export type StateValidator<T> = (currentState: T, newState: T) -> boolean
+export type StateValidator<T = UIState> = (currentState: T, newState: T) -> boolean
 
-export type StateCallback<T> = (state: T, context: StateContext<T>) -> ()
+export type StateCallback<T = UIState> = (state: T, context: StateContext<T>) -> ()
 
-export type StateContext<T> = {
+export type StateContext<T = UIState> = {
 	currentState: T,
 	previousState: T,
 	transitionHistory: {StateTransitionEvent<T>},
 	metadata: {[string]: any}
 }
 
-export type StateModule<T> = {
+export type StateModule<T = UIState> = {
 	new: (stateMachine: State<T>, context: StateContext<T>) -> StateModuleInstance<T>,
 }
 
-export type StateModuleInstance<T> = {
+export type StateModuleInstance<T = UIState> = {
 	RequirementCheck: ((context: StateContext<T>) -> boolean)?,
 	EnterCallback: ((state: T, context: StateContext<T>) -> ())?,
 	LeaveCallback: ((state: T, context: StateContext<T>) -> ())?,
@@ -38,7 +38,7 @@ export type StateModuleInstance<T> = {
 	Priority: number?,
 }
 
-export type StateTransitionResult<T> = {
+export type StateTransitionResult<T = UIState> = {
 	success: boolean,
 	from: T,
 	to: T,
@@ -46,9 +46,9 @@ export type StateTransitionResult<T> = {
 	executionTime: number
 }
 
-export type State<T> = {
+export type State<T = UIState> = {
 	Destroy: () -> (),
-	Changed: typeof(Signal.new()),
+	Changed: Signal.Signal<T, T>,
 	GetCurrentState: (self: State<T>) -> T,
 	GetLastState: (self: State<T>) -> T,
 	GetContext: (self: State<T>) -> StateContext<T>,
@@ -87,7 +87,7 @@ export type StateMachineConstructor = {
 
 
 
-export type StateConfiguration<T> = {
+export type StateConfiguration<T = UIState> = {
 	initialState: T,
 	maxHistorySize: number?,
 	enableMetrics: boolean?,
@@ -372,6 +372,7 @@ function StateMachine:Destroy()
 		table.clear(self.context.transitionHistory)
 		table.clear(self.context.metadata)
 	end
+	setmetatable(self, nil)
 end
 
 initializeStateEnums()
