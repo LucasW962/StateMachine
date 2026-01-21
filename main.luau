@@ -151,11 +151,9 @@ local function loadStateModules<T>(stateName: StateName, self: State<T>, context
 		return stateModules
 	end
 	
-	for _, moduleScript in stateFolder:GetDescendants() do
-		if moduleScript:IsA("ModuleScript") then
-			local module = require(moduleScript) :: StateModule<T>
-			stateModules[moduleScript.Name] = module.new(self, context)
-		end
+	for _, moduleScript: ModuleScript in stateFolder:QueryDescendants("ModuleScript") do
+		local module = require(moduleScript) :: StateModule<T>
+		stateModules[moduleScript.Name] = module.new(self, context)
 	end
 	
 	return stateModules
