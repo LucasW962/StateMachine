@@ -72,7 +72,7 @@ export type GameState = TypeFunctions.DeepReadonly<keyof<typeof(GameState)>>
 
 export type StateName = TypeFunctions.DeepReadonly<keyof<typeof(StateNames)>>
 
-export type PlayerState = TypeFunctions.DeepReadonly<keyof<typeof(PlayerState)>>
+export type PlayerState = rTypeFunctions.DeepReadonly<keyof<typeof(PlayerState)>>
 
 
 
@@ -88,7 +88,7 @@ export type StateMachineConstructor = {
 
 
 export type StateConfiguration<T = UIState> = {
-	initialState: T,
+	read initialState: T,
 	maxHistorySize: number?,
 	enableMetrics: boolean?,
 	validators: {StateValidator<T>}?,
@@ -248,14 +248,14 @@ local function toStringKey<T>(value: T): string
 end
 
 function StateMachine:ChangeState<T>(newState: T, metadata: {[string]: any}?): StateTransitionResult<T>
-	local startTime = tick()
+	local startTime = os.clock()
 	
 	if toStringKey(newState) == toStringKey(self.state) then
 		return {
 			success = true,
 			from = self.state,
 			to = newState,
-			executionTime = tick() - startTime
+			executionTime = os.clock() - startTime
 		}
 	end
 
@@ -268,7 +268,7 @@ function StateMachine:ChangeState<T>(newState: T, metadata: {[string]: any}?): S
 			from = self.state,
 			to = newState,
 			error = errorMsg,
-			executionTime = tick() - startTime
+			executionTime = os.clock() - startTime
 		}
 	end
 
@@ -283,7 +283,7 @@ function StateMachine:ChangeState<T>(newState: T, metadata: {[string]: any}?): S
 			from = self.state,
 			to = newState,
 			error = errorMsg,
-			executionTime = tick() - startTime
+			executionTime = os.clock() - startTime
 		}
     end
 
@@ -321,7 +321,7 @@ function StateMachine:ChangeState<T>(newState: T, metadata: {[string]: any}?): S
 		success = true,
 		from = self.oldState,
 		to = newState,
-		executionTime = tick() - startTime
+		executionTime = os.clock() - startTime
 	}
 end
 
