@@ -125,10 +125,8 @@ local stateEnums: {[string]: {[string]: {string}}} = {}
 
 local function initializeStateEnums()
 	local statesEnumsFolder = script:WaitForChild("Enums")
-	for _, moduleScript : ModuleScript in statesEnumsFolder:GetDescendants() do
-		if moduleScript:IsA("ModuleScript") then
+	for _, moduleScript : ModuleScript in statesEnumsFolder:QueryDescendants("ModuleScript") do
 			stateEnums[moduleScript.Name] = require(moduleScript) :: any
-		end
 	end
 end
 
